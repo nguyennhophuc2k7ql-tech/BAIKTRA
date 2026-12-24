@@ -1,0 +1,83 @@
+#include <iostream>
+
+using namespace std;
+
+int main() {
+    const int MAX_N = 50;
+    const long long BASE_FEE = 5000;
+    const long long EXTRA_RATE = 3000;
+    const long long CAP_FEE = 30000;
+
+    int n = 0;
+    cout << "Nhap so luot: ";
+    if (!(cin >> n) || n < 0 || n > MAX_N) {
+        cout << "So luot khong hop le\n";
+        return 0;
+    }
+
+    long long totalHours = 0;
+    long long totalRevenue = 0;
+    int validCount = 0;
+    int capCount = 0;
+
+    int bestTicket = 0;
+    long long maxFee = -1;
+
+    int readCount = 0;
+    bool inputError = false;
+
+    for (int i = 0; i < n; ++i) {
+        int ticket = 0, inHour = 0, outHour = 0;
+        if (!(cin >> ticket >> inHour >> outHour)) {
+            inputError = true;
+            break;
+        }
+        ++readCount;
+
+        if (ticket <= 0 || inHour < 0 || inHour > 23 ||
+            outHour < 0 || outHour > 23 || outHour < inHour) {
+            cout << "Ve " << ticket << ": du lieu khong hop le\n";
+            continue;
+        }
+
+        int hours = outHour - inHour;
+        long long fee = BASE_FEE;
+        if (hours > 2) {
+            fee += static_cast<long long>(hours - 2) * EXTRA_RATE;
+        }
+        if (fee > CAP_FEE) {
+            fee = CAP_FEE;
+        }
+
+        cout << "Ve " << ticket << ": " << hours << " gio, " << fee << " dong\n";
+
+        totalHours += hours;
+        totalRevenue += fee;
+        ++validCount;
+
+        if (fee == CAP_FEE) {
+            ++capCount;
+        }
+
+        if (validCount == 1 || fee > maxFee) {
+            maxFee = fee;
+            bestTicket = ticket;
+        }
+    }
+
+    if (inputError || readCount < n) {
+        cout << "Canh bao: nhap loi hoac thieu du lieu (doc duoc "
+             << readCount << "/" << n << " luot)\n";
+    }
+
+    if (validCount == 0) {
+        cout << "Khong co du lieu hop le\n";
+    } else {
+        cout << "Tong so gio: " << totalHours << "\n";
+        cout << "Tong doanh thu: " << totalRevenue << "\n";
+        cout << "Ma ve phi cao nhat: " << bestTicket << "\n";
+        cout << "So luot cham tran: " << capCount << "\n";
+    }
+
+    return 0;
+}
